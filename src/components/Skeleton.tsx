@@ -1,5 +1,5 @@
 import {StyleSheet, View, type DimensionValue} from "react-native";
-import {colors} from "@/styles/theme";
+import {colors, radius} from "@/styles/theme";
 
 type Props = {width?: DimensionValue; height?: number; label?: string};
 
@@ -40,12 +40,12 @@ export function FormSkeleton() {
 const styles = StyleSheet.create({
     fields: {gap: 5},
     fieldLabel: {width: 86, height: 11},
-    input: {height: 42, borderRadius: 12, backgroundColor: colors.surfaceInset},
+    input: {height: 42, borderRadius: radius.sm, backgroundColor: colors.surfaceInset},
     list: {gap: 10},
-    row: {flexDirection: "row", alignItems: "center", gap: 12, padding: 14, minHeight: 62, borderRadius: 18, backgroundColor: colors.surfaceElevated},
-    icon: {width: 28, height: 28, borderRadius: 8, backgroundColor: colors.surfaceRaised},
+    row: {flexDirection: "row", alignItems: "center", gap: 12, padding: 14, minHeight: 62, borderRadius: radius.lg, backgroundColor: colors.surfaceElevated},
+    icon: {width: 28, height: 28, borderRadius: radius.xs, backgroundColor: colors.surfaceRaised},
     copy: {flex: 1, gap: 7},
-    line: {borderRadius: 7, maxWidth: "100%", backgroundColor: colors.surfaceRaised},
+    line: {borderRadius: radius.xs, maxWidth: "100%", backgroundColor: colors.surfaceRaised},
     title: {height: 12, width: "60%"},
     detail: {height: 9, width: "36%"},
 });

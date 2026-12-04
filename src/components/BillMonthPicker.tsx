@@ -1,6 +1,6 @@
 import {useState} from "react";
 import {Pressable, StyleSheet, Text, View} from "react-native";
-import {colors, fonts} from "@/styles/theme";
+import {colors, fonts, radius} from "@/styles/theme";
 import {FormatUtil} from "@/utils/formatUtil";
 
 const months = Array.from({length: 12}, (_, i) =>
@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
     arrow: {
         backgroundColor: colors.surfaceRaised,
         padding: 10,
-        borderRadius: 11,
+        borderRadius: radius.sm,
         minWidth: 40,
         alignItems: "center",
         boxShadow: `0 3px 0 ${colors.shadowRaised}`,
@@ -79,10 +79,10 @@ const styles = StyleSheet.create({
         flexGrow: 1,
         alignItems: "center",
         padding: 12,
-        borderRadius: 12,
+        borderRadius: radius.sm,
         backgroundColor: colors.surfaceRaised,
         boxShadow: `0 3px 0 ${colors.shadowRaised}`,
     },
     selected: {backgroundColor: colors.primary, boxShadow: `0 3px 0 ${colors.primaryDark}`},
-    today: {borderRadius: 12, alignItems: "center", padding: 12, backgroundColor: colors.surfaceInset},
+    today: {borderRadius: radius.sm, alignItems: "center", padding: 12, backgroundColor: colors.surfaceInset},
 });

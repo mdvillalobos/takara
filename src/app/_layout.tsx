@@ -63,7 +63,7 @@ const AppNavigator = ({hasProfile, saveDisplayName}: Pick<ReturnType<typeof useA
             <Stack screenOptions={{headerShown: false, contentStyle: {backgroundColor: colors.background}}}>
                 <Stack.Protected guard={canOpenLedger}>
                     <Stack.Screen name="(tabs)"/>
-                    <Stack.Screen name="entry" options={{presentation: "transparentModal", animation: "none", gestureEnabled: false, contentStyle: {backgroundColor: "transparent"}}}/>
+                    <Stack.Screen name="entry" options={{presentation: "transparentModal", animation: "none", gestureEnabled: false, contentStyle: {backgroundColor: colors.transparent}}}/>
                 </Stack.Protected>
                 <Stack.Protected guard={!canOpenLedger}>
                     <Stack.Screen name="onboarding" options={{animation: "none"}}/>

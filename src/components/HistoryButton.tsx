@@ -1,7 +1,7 @@
 import {Image} from "expo-image";
 import {router} from "expo-router";
 import {Pressable, StyleSheet} from "react-native";
-import {colors} from "@/styles/theme";
+import {colors, radius} from "@/styles/theme";
 
 export default function HistoryButton() {
     return (
@@ -24,7 +24,7 @@ const styles = StyleSheet.create({
     button: {
         width: 44,
         height: 44,
-        borderRadius: 15,
+        borderRadius: radius.md,
         alignItems: "center",
         justifyContent: "center",
         backgroundColor: colors.surfaceRaised,

@@ -22,7 +22,7 @@ const ActionButton = ({label, onPress, muted, busy, large}: { label: string; onP
         <Image
             source={require("../../assets/images/icons/arrow-right.svg")}
             style={styles.arrow}
-            tintColor={muted ? "#CEE5D1" : colors.primaryDeep}
+            tintColor={muted ? colors.onPrimaryDisabled : colors.primaryDeep}
         />
     </Pressable>
 );
@@ -85,7 +85,7 @@ const OnboardingScreen = ()=> {
                                 placeholder="e.g. Kai"
                                 placeholderTextColor={colors.textMuted}
                                 selectionColor={colors.onGreen}
-                                underlineColorAndroid="transparent"
+                                underlineColorAndroid={colors.transparent}
                                 value={name}
                                 maxLength={32}
                                 editable={!busy}

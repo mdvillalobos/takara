@@ -1,7 +1,7 @@
 import {Skeleton, SkeletonRows} from "@/components/Skeleton";
 import {useCallback} from "react";
 import {ScrollView, Text, View, StyleSheet} from "react-native";
-import {useSafeAreaInsets} from "react-native-safe-area-context";
+import {usePageLayout} from "@/hooks/usePageLayout";
 import {globalStyles} from "@/styles/global";
 import {historyFilterData} from "@/constance/filterList";
 import Filters from "@/components/Filter";
@@ -18,7 +18,7 @@ import {FormatUtil} from "@/utils/formatUtil";
 
 
 const HistoryScreen = () => {
-    const insets = useSafeAreaInsets();
+    const {isTablet, contentInsets} = usePageLayout();
     const {transactions, loading: loadingTransactions, error: transactionError} = useTransactions();
     const {accounts, loading: loadingAccounts, error: accountError} = useAccounts();
 
@@ -43,10 +43,7 @@ const HistoryScreen = () => {
     return (
         <ScrollView
             style={globalStyles.main}
-            contentContainerStyle={[
-                globalStyles.scrollContent,
-                {paddingTop: Math.max(insets.top, 16), paddingBottom: 70 + 12 + 16 + insets.bottom},
-            ]}
+            contentContainerStyle={[globalStyles.scrollContent, contentInsets]}
             showsVerticalScrollIndicator={false}
         >
             <View style={globalStyles.mainHeader}>
@@ -59,11 +56,13 @@ const HistoryScreen = () => {
             </View>
 
             <View style={globalStyles.mainContent}>
-                <Filters
-                    filters={historyFilterData}
-                    currentActive={activeFilter}
-                    onChange={(filter) => router.setParams({filter})}
-                />
+                <View style={isTablet && styles.tabletFilters}>
+                    <Filters
+                        filters={historyFilterData}
+                        currentActive={activeFilter}
+                        onChange={(filter) => router.setParams({filter})}
+                    />
+                </View>
 
                 <View style={styles.filterRow}>
                     {loadingTransactions ? <Skeleton width={60} /> : !transactionError && <Text accessibilityLiveRegion="polite" style={globalStyles.sectionMeta}>
@@ -109,6 +108,7 @@ export default function History() {
 }
 
 const styles = StyleSheet.create({
+    tabletFilters: {width: "100%", maxWidth: 440},
     filterRow: {
         flexDirection: "row",
         justifyContent: "space-between",

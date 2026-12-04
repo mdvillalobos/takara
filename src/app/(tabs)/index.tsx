@@ -1,6 +1,6 @@
 import {Skeleton, SkeletonRows} from "@/components/Skeleton";
 import HistoryButton from "@/components/HistoryButton";
-import {colors, fonts, fontSize} from "@/styles/theme";
+import {colors, fonts, fontSize, radius} from "@/styles/theme";
 import {View, Text, ScrollView, StyleSheet} from "react-native";
 import {globalStyles} from "@/styles/global";
 import {useTransactions} from "@/hooks/useTransactions";
@@ -12,12 +12,12 @@ import EmptyState from "@/components/EmptyState";
 import {Image} from "expo-image";
 import {router} from "expo-router";
 import {FormatUtil} from "@/utils/formatUtil";
-import {useSafeAreaInsets} from "react-native-safe-area-context";
+import {usePageLayout} from "@/hooks/usePageLayout";
 import {useLaunchLogo} from "@/hooks/useLaunchLogo";
 
 
 const HomeScreen = () => {
-    const insets = useSafeAreaInsets();
+    const {isTablet, contentInsets} = usePageLayout();
     const launchLogo = useLaunchLogo();
     const {appSettingsData, loading: profileLoading, error: profileError} = useAppSettings();
     const {transactions, loading, error} = useTransactions(undefined, 5);
@@ -30,10 +30,7 @@ const HomeScreen = () => {
     return (
         <ScrollView
             style={globalStyles.main}
-            contentContainerStyle={[
-                globalStyles.scrollContent,
-                {paddingTop: Math.max(insets.top, 16), paddingBottom: 70 + 12 + 16 + insets.bottom},
-            ]}
+            contentContainerStyle={[globalStyles.scrollContent, contentInsets]}
             showsVerticalScrollIndicator={false}
         >
             <View style={globalStyles.mainHeader}>
@@ -57,55 +54,58 @@ const HomeScreen = () => {
             </View>
 
             <View style={globalStyles.mainContent}>
-                <View style={styles.totalBalanceWrap}>
-                    <View style={styles.balanceHeading}>
-                        <Image
-                            source={require('../../../assets/images/characters/balance.webp')}
-                            style={styles.totalBalanceIcon}
-                            contentFit="contain"
-                        />
-                        <Text style={styles.totalBalanceLabel}>Total balance</Text>
-                    </View>
-
-                    {totalBalance.loading ? <Skeleton width={160} height={42} /> : (
-                        <Text style={styles.totalBalanceAmount} adjustsFontSizeToFit numberOfLines={1}>
-                            <Text style={styles.currency}>₱</Text>
-                            {totalBalance.data === undefined || totalBalance.error ? "—" : FormatUtil.formatAmount(totalBalance.data.totalCentavos / 100)}
-                        </Text>
-                    )}
-
-                    <View style={styles.balanceRow}>
-                        <View style={styles.balanceDetails}>
-                            <Image
-                                source={require('../../../assets/images/characters/debt.webp')}
-                                style={styles.icon}
-                                contentFit="contain"
-                            />
-                            <Text style={styles.balanceLabel}>Owed to you</Text>
-                        </View>
-                        {loadingDebts ? <Skeleton width={80} height={21} /> : (
-                            <Text style={[styles.balanceAmount, styles.receivableAmount]} adjustsFontSizeToFit numberOfLines={1}>
-                                <Text style={styles.currency}>₱</Text>
-                                {loadingDebts || debtError ? "—" : FormatUtil.formatAmount(balances.owed_to_me / 100)}
-                            </Text>
-                        )}
-                    </View>
-
-                    <View style={styles.balanceRow}>
-                        <View style={styles.balanceDetails}>
+                <View style={[styles.totalBalanceWrap, isTablet && styles.tabletBalance]}>
+                    <View style={isTablet && styles.totalColumn}>
+                        <View style={styles.balanceHeading}>
                             <Image
                                 source={require('../../../assets/images/characters/balance.webp')}
-                                style={styles.icon}
+                                style={styles.totalBalanceIcon}
                                 contentFit="contain"
                             />
-                            <Text style={styles.balanceLabel}>Initial balance</Text>
+                            <Text style={styles.totalBalanceLabel}>Total balance</Text>
                         </View>
-                        {totalBalance.loading || loadingDebts ? <Skeleton width={80} height={21} /> : (
-                            <Text style={styles.balanceAmount} adjustsFontSizeToFit numberOfLines={1}>
+
+                        {totalBalance.loading ? <Skeleton width={160} height={42} /> : (
+                            <Text style={styles.totalBalanceAmount} adjustsFontSizeToFit numberOfLines={1}>
                                 <Text style={styles.currency}>₱</Text>
-                                {initialBalanceCentavos === undefined ? "—" : FormatUtil.formatAmount(initialBalanceCentavos / 100)}
+                                {totalBalance.data === undefined || totalBalance.error ? "—" : FormatUtil.formatAmount(totalBalance.data.totalCentavos / 100)}
                             </Text>
                         )}
+                    </View>
+                    <View style={isTablet && globalStyles.tabletColumn}>
+                        <View style={styles.balanceRow}>
+                            <View style={styles.balanceDetails}>
+                                <Image
+                                    source={require('../../../assets/images/characters/debt.webp')}
+                                    style={styles.icon}
+                                    contentFit="contain"
+                                />
+                                <Text style={styles.balanceLabel}>Owed to you</Text>
+                            </View>
+                            {loadingDebts ? <Skeleton width={80} height={21} /> : (
+                                <Text style={[styles.balanceAmount, styles.receivableAmount]} adjustsFontSizeToFit numberOfLines={1}>
+                                    <Text style={styles.currency}>₱</Text>
+                                    {loadingDebts || debtError ? "—" : FormatUtil.formatAmount(balances.owed_to_me / 100)}
+                                </Text>
+                            )}
+                        </View>
+
+                        <View style={styles.balanceRow}>
+                            <View style={styles.balanceDetails}>
+                                <Image
+                                    source={require('../../../assets/images/characters/balance.webp')}
+                                    style={styles.icon}
+                                    contentFit="contain"
+                                />
+                                <Text style={styles.balanceLabel}>Initial balance</Text>
+                            </View>
+                            {totalBalance.loading || loadingDebts ? <Skeleton width={80} height={21} /> : (
+                                <Text style={styles.balanceAmount} adjustsFontSizeToFit numberOfLines={1}>
+                                    <Text style={styles.currency}>₱</Text>
+                                    {initialBalanceCentavos === undefined ? "—" : FormatUtil.formatAmount(initialBalanceCentavos / 100)}
+                                </Text>
+                            )}
+                        </View>
                     </View>
                 </View>
 
@@ -165,6 +165,8 @@ const styles = StyleSheet.create({
         fontSize: fontSize.displaySm,
         color: colors.text
     },
+    tabletBalance: {flexDirection: "row", alignItems: "center", gap: 28, paddingTop: 24, paddingBottom: 24, paddingHorizontal: 24},
+    totalColumn: {flex: 1.15, minWidth: 0},
     totalBalanceWrap: {
         paddingTop: 18,
         paddingBottom: 12,
@@ -172,7 +174,7 @@ const styles = StyleSheet.create({
         boxShadow: `0 5px 0 ${colors.shadow}`,
         backgroundColor: colors.gradientEnd,
         backgroundImage: `linear-gradient(180deg, ${colors.gradientStart}, ${colors.gradientEnd})`,
-        borderRadius: 24,
+        borderRadius: radius.xxl,
     },
     balanceHeading: {
         flexDirection: "row",

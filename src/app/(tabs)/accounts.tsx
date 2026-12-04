@@ -3,7 +3,7 @@ import HistoryButton from "@/components/HistoryButton";
 import {colors, fonts, fontSize, radius} from "@/styles/theme";
 import {View, Text, ScrollView, Pressable, StyleSheet} from "react-native";
 import {Image} from "expo-image";
-import {useSafeAreaInsets} from "react-native-safe-area-context";
+import {usePageLayout} from "@/hooks/usePageLayout";
 import {router, useLocalSearchParams} from "expo-router";
 import EmptyState from "@/components/EmptyState";
 import {getBankGroup} from "@/constance/bankList";
@@ -19,7 +19,7 @@ const monthFormat = new Intl.DateTimeFormat("en-PH", {month: "long", year: "nume
 
 
 const AccountsScreen = () => {
-    const insets = useSafeAreaInsets();
+    const {isTablet, contentInsets} = usePageLayout();
     const {accounts, loading, error} = useAccounts();
     const {accountId} = useLocalSearchParams<{accountId?: string}>();
     const selectedAccount = accounts.find(account => account.id === Number(accountId)) ?? accounts[0];
@@ -31,10 +31,7 @@ const AccountsScreen = () => {
     return (
         <ScrollView
             style={globalStyles.main}
-            contentContainerStyle={[
-                globalStyles.scrollContent,
-                {paddingTop: Math.max(insets.top, 16), paddingBottom: 98 + insets.bottom},
-            ]}
+            contentContainerStyle={[globalStyles.scrollContent, contentInsets]}
             showsVerticalScrollIndicator={false}
         >
             <View style={globalStyles.mainHeader}>
@@ -119,8 +116,8 @@ const AccountsScreen = () => {
                         <Text style={styles.meta}>{snapshot ? monthFormat.format(new Date(snapshot.startDate)) : undefined}</Text>
                     </View>
                     {loading || snapshotLoading ? <SkeletonRows count={1} label="Loading monthly activity" /> : snapshot ? (
-                        <>
-                            <View style={styles.snapshotCard}>
+                        <View style={isTablet ? globalStyles.tabletRow : globalStyles.section}>
+                            <View style={[styles.snapshotCard, isTablet && styles.tabletSnapshot]}>
                                 <View style={styles.row}>
                                     <Text style={styles.netLabel}>Net change</Text>
                                     <Text style={styles.meta}>{snapshot.totalTransactions} {snapshot.totalTransactions === 1 ? "entry" : "entries"} this month</Text>
@@ -150,7 +147,7 @@ const AccountsScreen = () => {
                                     </View>
                                 </View>
                             </View>
-                            <View style={styles.details}>
+                            <View style={[styles.details, isTablet && styles.tabletDetails]}>
                                 <View style={styles.column}>
                                     <Text style={styles.meta}>Opening balance</Text>
                                     <Amount centavos={snapshot.openingBalanceCentavos} style={styles.detailValue}/>
@@ -160,7 +157,7 @@ const AccountsScreen = () => {
                                     <Text style={styles.detailValue}>{snapshot.lastEntry ? FormatUtil.formatDate(snapshot.lastEntry) : "No entries yet"}</Text>
                                 </View>
                             </View>
-                        </>
+                        </View>
                     ) : <Text style={styles.meta}>{snapshotError ? "Could not load monthly activity." : "Monthly activity unavailable."}</Text>}
                 </View>
             )}
@@ -209,7 +206,7 @@ const styles = StyleSheet.create({
     },
     cardShadow: {
         backgroundColor: colors.surfaceElevated,
-        borderRadius: 24,
+        borderRadius: radius.xxl,
         boxShadow: `0 5px 0 ${colors.shadow}`,
     },
     accountCard: {
@@ -218,9 +215,9 @@ const styles = StyleSheet.create({
         padding: 18,
         paddingBottom: 22,
         overflow: "hidden",
-        borderRadius: 24,
+        borderRadius: radius.xxl,
         backgroundColor: colors.surfaceElevated,
-        backgroundImage: `linear-gradient(140deg, #35565d, ${colors.surfaceElevated} 85%)`,
+        backgroundImage: `linear-gradient(140deg, ${colors.accountGradientStart}, ${colors.surfaceElevated} 85%)`,
     },
     outerArc: {
         position: "absolute",
@@ -228,8 +225,8 @@ const styles = StyleSheet.create({
         height: 360,
         right: -186,
         bottom: -205,
-        borderRadius: 180,
-        backgroundColor: "#80b9ee12",
+        borderRadius: radius.full,
+        backgroundColor: colors.accountArcBlue,
     },
     innerArc: {
         position: "absolute",
@@ -237,8 +234,8 @@ const styles = StyleSheet.create({
         height: 216,
         right: -114,
         bottom: -133,
-        borderRadius: 108,
-        backgroundColor: "#8ed88714",
+        borderRadius: radius.full,
+        backgroundColor: colors.accountArcGreen,
     },
     accountTitle: {
         flex: 1,
@@ -257,7 +254,7 @@ const styles = StyleSheet.create({
         paddingVertical: 5,
         paddingHorizontal: 8,
         borderRadius: radius.xs,
-        backgroundColor: "#1c303680",
+        backgroundColor: colors.accountBadge,
         color: colors.textSubtle,
         fontFamily: fonts.black,
         fontSize: fontSize.xs,
@@ -289,7 +286,7 @@ const styles = StyleSheet.create({
         gap: 7,
         minHeight: 44,
         padding: 10,
-        borderRadius: 13,
+        borderRadius: radius.md,
         backgroundColor: colors.surfaceRaised,
         boxShadow: `0 5px 0 ${colors.shadow}`,
     },
@@ -342,6 +339,8 @@ const styles = StyleSheet.create({
         fontFamily: fonts.display,
         fontSize: 23,
     },
+    tabletSnapshot: {flex: 1.4, minWidth: 0},
+    tabletDetails: {flex: 1, minWidth: 0, flexDirection: "column", gap: 24, marginTop: 16},
     details: {
         flexDirection: "row",
         gap: 16,

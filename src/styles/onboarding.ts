@@ -1,6 +1,6 @@
 import {StyleSheet} from "react-native";
 import {css, cubicBezier} from "react-native-reanimated";
-import {colors, fonts} from "@/styles/theme";
+import {colors, fonts, radius} from "@/styles/theme";
 
 export const onboardingMotion = css.create({
     artwork: {
@@ -46,6 +46,9 @@ export const styles = StyleSheet.create({
         backgroundColor: colors.background
     },
     landing: {
+        width: "100%",
+        maxWidth: 520,
+        alignSelf: "center",
         flexGrow: 1,
         paddingHorizontal: 26,
         paddingTop: 24,
@@ -77,7 +80,7 @@ export const styles = StyleSheet.create({
     shadow: {
         width: 82,
         height: 12,
-        borderRadius: "50%",
+        borderRadius: radius.ellipse,
         marginTop: 30,
         backgroundColor: colors.shadow,
         opacity: 0.65
@@ -123,28 +126,28 @@ export const styles = StyleSheet.create({
     button: {
         marginTop: 30,
         minHeight: 48,
-        borderRadius: 13,
+        borderRadius: radius.md,
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "center",
         gap: 12,
         backgroundColor: colors.primary,
-        boxShadow: "0 4px 0 #317C35",
+        boxShadow: `0 4px 0 ${colors.primaryDark}`,
     },
 
     largeButton: {
         minHeight: 54,
         marginTop: 34,
-        borderRadius: 15
+        borderRadius: radius.md
     },
     mutedButton: {
-        backgroundColor: "#3F684B",
-        boxShadow: "0 4px 0 #274832"
+        backgroundColor: colors.primaryDisabled,
+        boxShadow: `0 4px 0 ${colors.primaryDisabledShadow}`
     },
 
     pressedButton: {
         transform: [{translateY: 2}],
-        boxShadow: "0 2px 0 #317C35"
+        boxShadow: `0 2px 0 ${colors.primaryDark}`
     },
 
     buttonLabel: {
@@ -154,13 +157,16 @@ export const styles = StyleSheet.create({
     },
 
     mutedButtonLabel: {
-        color: "#CEE5D1"
+        color: colors.onPrimaryDisabled
     },
     arrow: {
         width: 18,
         height: 18
     },
     form: {
+        width: "100%",
+        maxWidth: 520,
+        alignSelf: "center",
         flexGrow: 1,
         paddingHorizontal: 26,
         paddingTop: 64,
@@ -194,13 +200,13 @@ export const styles = StyleSheet.create({
     },
     inputWrap: {
         minHeight: 48,
-        borderRadius: 13,
+        borderRadius: radius.md,
         outlineWidth: 0,
         outlineStyle: "solid",
         flexDirection: "row",
         alignItems: "center",
         backgroundColor: colors.surfaceSelected,
-        boxShadow: "0 2px 0 #122328",
+        boxShadow: `0 2px 0 ${colors.shadow}`,
     },
     focused: {
         backgroundColor: colors.surfaceRaised,
@@ -213,7 +219,7 @@ export const styles = StyleSheet.create({
         paddingVertical: 0,
         paddingLeft: 14,
         paddingRight: 38,
-        borderRadius: 13,
+        borderRadius: radius.md,
         outlineStyle: "solid",
         outlineWidth: 0,
         fontFamily: fonts.bold,
@@ -242,6 +248,9 @@ export const styles = StyleSheet.create({
         backgroundColor: colors.background
     },
     personalBody: {
+        width: "100%",
+        maxWidth: 520,
+        alignSelf: "center",
         flex: 1,
         paddingHorizontal: 24,
         paddingBottom: 34,
@@ -288,14 +297,14 @@ export const styles = StyleSheet.create({
         width: 76,
         height: 4,
         marginTop: 25,
-        borderRadius: 8,
+        borderRadius: radius.xs,
         overflow: "hidden",
         backgroundColor: colors.surfaceSelected
     },
     fill: {
         width: "100%",
         height: "100%",
-        borderRadius: 8,
+        borderRadius: radius.xs,
         backgroundColor: colors.accentAmber
     },
     tagline: {

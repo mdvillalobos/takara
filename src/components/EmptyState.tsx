@@ -3,7 +3,7 @@ import {Image} from "expo-image";
 import {router, usePathname} from "expo-router";
 import {Pressable, StyleSheet, Text, View} from "react-native";
 import {takaraCharacters} from "@/constance/takaraCharacters";
-import {colors, fonts} from "@/styles/theme";
+import {colors, fonts, radius} from "@/styles/theme";
 import {useAccounts} from "@/hooks/useAccounts";
 import {labels, states} from "@/constance/emptyStateData";
 
@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
         gap: 14,
         paddingVertical: 20,
         paddingHorizontal: 16,
-        borderRadius: 20,
+        borderRadius: radius.xl,
         backgroundColor: colors.surfaceElevated,
         boxShadow: `0 3px 0 ${colors.shadow}`
     },
@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
         alignSelf: "center",
         marginTop: 20,
         paddingHorizontal: 18,
-        borderRadius: 13,
+        borderRadius: radius.md,
         backgroundColor: colors.accentGreen,
         boxShadow: `0 3px 0 ${colors.primaryDark}`
     },

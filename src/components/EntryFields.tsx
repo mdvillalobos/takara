@@ -3,7 +3,7 @@ import {Animated, BackHandler, Keyboard, Modal, Platform, Pressable, ScrollView,
 import {useSafeAreaInsets} from "react-native-safe-area-context";
 import {Image} from "expo-image";
 import {DateTimePicker} from "@expo/ui/community/datetime-picker";
-import {colors, fonts} from "@/styles/theme";
+import {colors, fonts, radius} from "@/styles/theme";
 import {FormatUtil} from "@/utils/formatUtil";
 import {entryStyles as styles} from "@/styles/entry";
 import {usePopupSlide} from "@/hooks/usePopupSlide";
@@ -32,7 +32,7 @@ const webInput: CSSProperties = {
     background:
     colors.surfaceInset,
     border: 0,
-    borderRadius: 12,
+    borderRadius: radius.sm,
     color: colors.text,
     fontFamily:
     fonts.bold,
@@ -202,7 +202,7 @@ export function EntryDate({label, value, onChange, allowFuture = false}: {
         <Pressable accessibilityRole="button" accessibilityLabel={label + ", " + value} onPress={() => setOpen(true)}
                    style={{
                        backgroundColor: colors.surfaceInset,
-                       borderRadius: 12,
+                       borderRadius: radius.sm,
                        minHeight: 42,
                        paddingHorizontal: 11,
                        justifyContent: "center"

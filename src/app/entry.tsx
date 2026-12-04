@@ -1,3 +1,4 @@
+import {tabletBreakpoint} from "@/hooks/usePageLayout";
 import {FormSkeleton, SkeletonRows} from "@/components/Skeleton";
 import BillEntry from "@/components/BillEntry";
 import {useCallback, useState} from "react";
@@ -95,9 +96,10 @@ const EntryPopup = ({kind, id, from}: {kind: EntryKind; id?: string; from?: stri
     const insets = useSafeAreaInsets();
     const [saving, setSaving] = useState(false);
     const {progress, leaving, dismiss} = usePopupSlide();
-    const {height} = useWindowDimensions();
+    const {width, height} = useWindowDimensions();
+    const isTablet = width - insets.left - insets.right >= tabletBreakpoint;
     const [sheetHeight, setSheetHeight] = useState(0);
-    const travel = (sheetHeight || height) + Math.max(insets.bottom, 7);
+    const travel = isTablet ? height : (sheetHeight || height) + Math.max(insets.bottom, 7);
     const close = useCallback((destination?: Href) => {
         Keyboard.dismiss();
         dismiss(() => destination ? router.dismissTo(destination) : closeEntry());
@@ -122,7 +124,7 @@ const EntryPopup = ({kind, id, from}: {kind: EntryKind; id?: string; from?: stri
 
     return (
         <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.veil}>
-            <View style={[styles.popupArea, {paddingTop: insets.top + 8, paddingBottom: Math.max(insets.bottom, 7)}]}>
+            <View style={[styles.popupArea, isTablet ? [styles.tabletPopup, {paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24}] : {paddingTop: insets.top + 8, paddingBottom: Math.max(insets.bottom, 7)}]}>
                 <Pressable
                     accessible={false}
                     tabIndex={-1}
@@ -134,7 +136,7 @@ const EntryPopup = ({kind, id, from}: {kind: EntryKind; id?: string; from?: stri
                 <Animated.View
                     accessibilityViewIsModal pointerEvents={leaving ? "none" : "auto"}
                     onLayout={event => setSheetHeight(event.nativeEvent.layout.height)}
-                    style={[styles.sheet, kind !== "billMonth" && styles.standardSheetWidth, {
+                    style={[styles.sheet, isTablet ? (kind === "billMonth" ? styles.tabletMonthWidth : styles.tabletSheetWidth) : kind !== "billMonth" && styles.standardSheetWidth, {
                         transform: [{
                             translateY: progress.interpolate({inputRange: [0, 1], outputRange: [travel, 0]})
                         }]

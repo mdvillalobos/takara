@@ -1,7 +1,7 @@
 import {Pressable, StyleSheet, Text, View} from "react-native";
 import {EntrySelect} from "@/components/EntryFields";
 import {entryStyles} from "@/styles/entry";
-import {colors} from "@/styles/theme";
+import {colors, radius} from "@/styles/theme";
 
 const monthFormat = new Intl.DateTimeFormat("en-PH", {month: "long", timeZone: "UTC"});
 const months = Array.from({length: 12}, (_, index) => ({
@@ -39,7 +39,7 @@ export default function BillStartMonth({value, onChange}: {value: string; onChan
 const styles = StyleSheet.create({
     year: {
         flexDirection: "row", alignItems: "center", justifyContent: "space-between",
-        backgroundColor: colors.surfaceInset, borderRadius: 12,
+        backgroundColor: colors.surfaceInset, borderRadius: radius.sm,
     },
     arrow: {minWidth: 40, minHeight: 42, alignItems: "center", justifyContent: "center"},
 });

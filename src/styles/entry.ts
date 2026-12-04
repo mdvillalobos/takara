@@ -1,5 +1,5 @@
 import {StyleSheet} from "react-native";
-import {colors, fonts} from "@/styles/theme";
+import {colors, fonts, radius} from "@/styles/theme";
 
 export const entryStyles = StyleSheet.create({
     veil: {
@@ -19,8 +19,11 @@ export const entryStyles = StyleSheet.create({
         paddingTop: 12,
         paddingBottom: 16,
         backgroundColor: colors.surfaceElevated,
-        borderRadius: 24,
+        borderRadius: radius.xxl,
     },
+    tabletPopup: {justifyContent: "center", paddingHorizontal: 24},
+    tabletSheetWidth: {maxWidth: 420},
+    tabletMonthWidth: {maxWidth: 340},
     standardSheetWidth: {maxWidth: 480},
     heading: {
         flexDirection: "row",
@@ -39,8 +42,8 @@ export const entryStyles = StyleSheet.create({
         alignItems: "center",
         justifyContent: "center",
         backgroundColor: colors.surfaceRaised,
-        borderRadius: 13,
-        boxShadow: "0 2px 0 #172d33",
+        borderRadius: radius.md,
+        boxShadow: `0 2px 0 ${colors.shadowRaised}`,
     },
     smallIcon: {
         width: 17,
@@ -61,7 +64,7 @@ export const entryStyles = StyleSheet.create({
         minHeight: 57,
         paddingHorizontal: 17,
         paddingVertical: 10,
-        borderRadius: 16,
+        borderRadius: radius.lg,
         backgroundColor: colors.surfaceRaised,
         boxShadow: `0 3px 0 ${colors.shadowRaised}`,
     },
@@ -84,7 +87,7 @@ export const entryStyles = StyleSheet.create({
         minHeight: 62,
         padding: 12,
         backgroundColor: colors.surfaceRaised,
-        borderRadius: 18,
+        borderRadius: radius.lg,
     },
     bankCopy: {
         flex: 1,
@@ -103,24 +106,24 @@ export const entryStyles = StyleSheet.create({
     },
     rowField: {flexBasis: 120},
     select: {
-        width: "100%", minHeight: 42, paddingHorizontal: 11, borderRadius: 12,
+        width: "100%", minHeight: 42, paddingHorizontal: 11, borderRadius: radius.sm,
         flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8,
         backgroundColor: colors.surfaceInset,
     },
     menuLayer: {flex: 1},
     compactSelect: {
-        width: 152, maxWidth: "62%", minHeight: 36, borderRadius: 11,
+        width: 152, maxWidth: "62%", minHeight: 36, borderRadius: radius.sm,
         backgroundColor: colors.surfaceSelected, boxShadow: `0 2px 0 ${colors.shadow}`,
     },
     compactSelectText: {fontFamily: fonts.extraBold, fontSize: 11, color: colors.textSoft},
     compactChevron: {width: 14, height: 14},
     disabledSelect: {opacity: 0.55},
     menu: {
-        position: "absolute", padding: 4, borderRadius: 12, backgroundColor: colors.surfaceRaised,
+        position: "absolute", padding: 4, borderRadius: radius.sm, backgroundColor: colors.surfaceRaised,
         boxShadow: `0 3px 0 ${colors.shadow}`,
     },
     option: {
-        minHeight: 44, paddingHorizontal: 10, borderRadius: 8, flexDirection: "row",
+        minHeight: 44, paddingHorizontal: 10, borderRadius: radius.xs, flexDirection: "row",
         alignItems: "center", justifyContent: "space-between", gap: 8,
     },
     selectedOption: {backgroundColor: colors.surfaceSelected},
@@ -132,7 +135,7 @@ export const entryStyles = StyleSheet.create({
     },
     amountPanel: {
         backgroundColor: colors.surfaceInset,
-        borderRadius: 17,
+        borderRadius: radius.lg,
         paddingHorizontal: 14,
         paddingTop: 12,
         paddingBottom: 8,
@@ -156,7 +159,7 @@ export const entryStyles = StyleSheet.create({
         backgroundColor: colors.surfaceRaised,
         paddingHorizontal: 7,
         paddingVertical: 3,
-        borderRadius: 7,
+        borderRadius: radius.xs,
         overflow: "hidden",
     },
     amountRow: {
@@ -180,7 +183,7 @@ export const entryStyles = StyleSheet.create({
     },
     input: {
         minHeight: 42,
-        borderRadius: 12,
+        borderRadius: radius.sm,
         paddingVertical: 9,
         paddingHorizontal: 11,
         backgroundColor: colors.surfaceInset,
@@ -200,7 +203,7 @@ export const entryStyles = StyleSheet.create({
     deleteLink: {minHeight: 44, alignItems: "center", justifyContent: "center"},
     confirmActions: {flexDirection: "row", gap: 10},
     cancel: {
-        flex: 1, minHeight: 44, padding: 8, borderRadius: 13, backgroundColor: colors.surfaceRaised,
+        flex: 1, minHeight: 44, padding: 8, borderRadius: radius.md, backgroundColor: colors.surfaceRaised,
         alignItems: "center", justifyContent: "center",
     },
     destructive: {backgroundColor: colors.accentRed, boxShadow: `0 3px 0 ${colors.accentRedDark}`},
@@ -214,7 +217,7 @@ export const entryStyles = StyleSheet.create({
     checkBox: {
         width: 18,
         height: 18,
-        borderRadius: 5,
+        borderRadius: radius.xxs,
         backgroundColor: colors.surfaceMuted,
         alignItems: "center",
         justifyContent: "center",
@@ -230,7 +233,7 @@ export const entryStyles = StyleSheet.create({
         gap: 8,
         minHeight: 44,
         backgroundColor: colors.accentGreen,
-        borderRadius: 13,
+        borderRadius: radius.md,
         boxShadow: `0 3px 0 ${colors.primaryDark}`,
     },
     saveLabel: {

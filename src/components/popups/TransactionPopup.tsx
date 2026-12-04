@@ -4,7 +4,7 @@ import Amount from "@/components/Amount";
 import {categoriesColor} from "@/constance/categoryList";
 import {directionOptions} from "@/constance/entryData";
 import {entryStyles} from "@/styles/entry";
-import {colors, fonts} from "@/styles/theme";
+import {colors, fonts, radius} from "@/styles/theme";
 import type {Debt} from "@/types/debtTypes";
 import type {EntryFormProps} from "@/types/entryFormsTypes";
 import type {Transaction} from "@/types/transactionTypes";
@@ -75,7 +75,7 @@ export default function TransactionPopup({transaction, debt, onClose}: Props) {
 const styles = StyleSheet.create({
     amountPanel: {...entryStyles.amountPanel, gap: 6, paddingBottom: 14},
     amount: {fontFamily: fonts.display, fontSize: 32, color: colors.text},
-    details: {backgroundColor: colors.surfaceInset, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 4},
+    details: {backgroundColor: colors.surfaceInset, borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 4},
     row: {flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 12, paddingVertical: 8},
     value: {flexShrink: 1, textAlign: "right", fontFamily: fonts.extraBold, color: colors.text, fontSize: 13},
 });

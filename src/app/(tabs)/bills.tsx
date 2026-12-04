@@ -3,9 +3,9 @@ import {useState} from "react";
 import {Image} from "expo-image";
 import {Pressable, ScrollView, StyleSheet, Text, View} from "react-native";
 import {router, useLocalSearchParams} from "expo-router";
-import {useSafeAreaInsets} from "react-native-safe-area-context";
+import {usePageLayout} from "@/hooks/usePageLayout";
 import {globalStyles} from "@/styles/global";
-import {colors, fonts} from "@/styles/theme";
+import {colors, fonts, radius} from "@/styles/theme";
 import Amount from "@/components/Amount";
 import {FormatUtil} from "@/utils/formatUtil";
 import EmptyState from "@/components/EmptyState";
@@ -18,10 +18,10 @@ import type {BillEditorKind} from "@/constance/entryData";
 export default function BillsScreen() {
     const [expanded, setExpanded] = useState<Record<number, boolean>>({});
     const today = useBillDate();
-    const {month: requested} = useLocalSearchParams<{month?: string}>();
+    const {month: requested} = useLocalSearchParams<{ month?: string }>();
     const month = requested && /^\d{4}-(0[1-9]|1[0-2])$/.test(requested) ? requested : today.slice(0, 7);
     const {data, loading, error} = useBills(month);
-    const insets = useSafeAreaInsets();
+    const {isTablet, contentInsets} = usePageLayout();
     const open = (kind: BillEditorKind, id?: number) =>
         router.push({pathname: "/entry", params: {kind, month, ...(id ? {id} : {})}});
     const periods = data?.periods ?? [];
@@ -77,16 +77,13 @@ export default function BillsScreen() {
     return (
         <ScrollView
             style={globalStyles.main}
-            contentContainerStyle={[
-                globalStyles.scrollContent,
-                {paddingTop: Math.max(16, insets.top), paddingBottom: 98 + insets.bottom},
-            ]}
+            contentContainerStyle={[globalStyles.scrollContent, contentInsets]}
         >
             <View style={globalStyles.mainHeader}>
                 <Text accessibilityRole="header" style={globalStyles.headerTitle}>
                     Monthly bills
                 </Text>
-                <HistoryButton />
+                <HistoryButton/>
             </View>
             {error && <Text style={globalStyles.sectionMeta}>Could not load bills.</Text>}
             <View style={styles.card}>
@@ -97,14 +94,15 @@ export default function BillsScreen() {
                     )}
                 </View>
                 <View style={styles.row}>
-                    {loading ? <Skeleton width={150} height={38} /> : <Amount centavos={error ? undefined : leftToPay} style={styles.balance} />}
+                    {loading ? <Skeleton width={150} height={38}/> :
+                        <Amount centavos={error ? undefined : leftToPay} style={styles.balance}/>}
                     <Image
                         source={require("@/assets/images/characters/bills.webp")}
                         style={{width: 40, height: 40}}
                         contentFit="contain"
                     />
                 </View>
-                {loading ? <Skeleton width={155} /> : (
+                {loading ? <Skeleton width={155}/> : (
                     <Text style={styles.caption}>
                         {error ? "—" : `${upcomingNextMonth} upcoming ${upcomingNextMonth === 1 ? "bill" : "bills"} next month`}
                     </Text>
@@ -126,7 +124,7 @@ export default function BillsScreen() {
                             accessible={false}
                         />
                     </Pressable>
-                    
+
                     {([-1, 1] as const).map(offset => {
                         const previous = offset === -1;
                         const disabled = previous ? month <= "0001-01" : month >= "9999-12";
@@ -150,17 +148,22 @@ export default function BillsScreen() {
                         );
                     })}
                 </View>
-                <Text accessibilityRole="header" style={globalStyles.sectionTitle}>Monthly</Text>
-                {loading ? <SkeletonRows count={1} label="Loading monthly bills" /> : error ? null : monthly.length > 0 ? monthly.map(renderCard) : (
-                    <EmptyState kind={selectedMonth.length ? "noMonthlyBills" : "bills"} onAction={addBill} />
-                )}
-            </View>
-            {installments.length > 0 && (
-                <View style={globalStyles.section}>
-                    <Text accessibilityRole="header" style={globalStyles.sectionTitle}>Installment</Text>
-                    {installments.map(renderCard)}
+                <View style={isTablet ? globalStyles.tabletRow : globalStyles.mainContent}>
+                    <View style={[globalStyles.section, isTablet && globalStyles.tabletColumn]}>
+                        <Text accessibilityRole="header" style={globalStyles.sectionTitle}>Monthly</Text>
+                        {loading ? <SkeletonRows count={1}
+                                                 label="Loading monthly bills"/> : error ? null : monthly.length > 0 ? monthly.map(renderCard) : (
+                            <EmptyState kind={selectedMonth.length ? "noMonthlyBills" : "bills"} onAction={addBill}/>
+                        )}
+                    </View>
+                    {installments.length > 0 && (
+                        <View style={[globalStyles.section, isTablet && globalStyles.tabletColumn]}>
+                            <Text accessibilityRole="header" style={globalStyles.sectionTitle}>Installment</Text>
+                            {installments.map(renderCard)}
+                        </View>
+                    )}
                 </View>
-            )}
+            </View>
         </ScrollView>
     );
 }
@@ -169,8 +172,8 @@ const styles = StyleSheet.create({
     calendar: {
         width: 28,
         height: 32,
-        borderRadius: 6,
-        backgroundColor: "#f2e9ce",
+        borderRadius: radius.xxs,
+        backgroundColor: colors.calendarPaper,
         alignItems: "center",
         overflow: "hidden",
     },
@@ -187,7 +190,7 @@ const styles = StyleSheet.create({
     action: {color: colors.onGreen, fontFamily: fonts.black, paddingVertical: 6},
     card: {
         backgroundColor: colors.surfaceElevated,
-        borderRadius: 24,
+        borderRadius: radius.xxl,
         padding: 18,
         gap: 12,
         boxShadow: `0 3px 0 ${colors.shadow}`,
@@ -197,9 +200,12 @@ const styles = StyleSheet.create({
     balance: {flexShrink: 1, fontFamily: fonts.display, fontSize: 36, color: colors.text},
     monthControls: {flexDirection: "row", alignItems: "stretch", gap: 8, alignSelf: "flex-end"},
     monthButton: {
-        minHeight: 36, alignItems: "center", justifyContent: "center",
-        backgroundColor: colors.surfaceRaised, borderRadius: 10,
-        borderBottomWidth: 3, borderBottomColor: colors.shadowDeep,
+        minHeight: 36,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: colors.surfaceRaised,
+        borderRadius: radius.sm,
+        boxShadow: `0 2px 2px ${colors.shadowFloating}`,
     },
     arrowButton: {width: 36},
     arrowIcon: {width: 15, height: 15},

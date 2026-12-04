@@ -1,10 +1,12 @@
-import {StyleSheet, Pressable, View} from "react-native";
+import {StyleSheet, Pressable, useWindowDimensions, View} from "react-native";
 import {Image} from "expo-image";
 import {BottomTabBarProps} from "expo-router/tabs";
 import {useSafeAreaInsets} from "react-native-safe-area-context";
 import {NavigationItem, navigationList, NavigationTabs} from "@/constance/navigationList";
 import Animated, {useReducedMotion} from "react-native-reanimated";
-import {colors} from "@/styles/theme";
+import {colors, radius} from "@/styles/theme";
+
+import {tabletBreakpoint} from "@/hooks/usePageLayout";
 
 type NavigationProps = BottomTabBarProps & {
     onAddPress: () => void;
@@ -12,6 +14,8 @@ type NavigationProps = BottomTabBarProps & {
 
 const Navigation = ({ state, descriptors, emitter, navigateToTab, onAddPress }: NavigationProps) => {
     const insets = useSafeAreaInsets();
+    const {width} = useWindowDimensions();
+    const isTablet = width - insets.left - insets.right >= tabletBreakpoint;
     const reduceMotion = useReducedMotion();
     const activeRoute = state.routes[state.index];
 
@@ -110,7 +114,7 @@ const Navigation = ({ state, descriptors, emitter, navigateToTab, onAddPress }: 
                 },
             ]}
         >
-            <View style={styles.bar}>
+            <View style={[styles.bar, isTablet && styles.tabletBar]}>
                 {navigationList.slice(0, 2).map(renderTab)}
 
                 <View style={styles.addSlot}>
@@ -162,8 +166,9 @@ const styles = StyleSheet.create({
         right: 0,
         zIndex: 10,
         paddingTop: 16,
-        backgroundColor: 'transparent',
+        backgroundColor: colors.transparent,
     },
+    tabletBar: {width: "100%", maxWidth: 410, alignSelf: "center"},
     bar: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -172,7 +177,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 8,
         paddingVertical: 7,
         gap: 3,
-        borderRadius: 27,
+        borderRadius: radius.xxl,
         backgroundColor: colors.surfaceElevated,
         boxShadow: `0 5px 0 ${colors.shadow}`,
     },
@@ -185,7 +190,7 @@ const styles = StyleSheet.create({
         width: '100%',
         alignItems: 'center',
         justifyContent: 'center',
-        borderRadius: 17,
+        borderRadius: radius.lg,
         backgroundColor: colors.transparent,
         transform: [{translateY: 0}, {scale: 1}],
     },
@@ -204,7 +209,7 @@ const styles = StyleSheet.create({
         bottom: 7,
         width: 4,
         height: 4,
-        borderRadius: 2,
+        borderRadius: radius.full,
         backgroundColor: colors.accentGreenLight,
     },
     addSlot: {
@@ -221,7 +226,7 @@ const styles = StyleSheet.create({
     addFace: {
         width: 50,
         height: 50,
-        borderRadius: 25,
+        borderRadius: radius.full,
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: colors.accentAmber,

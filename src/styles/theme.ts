@@ -18,10 +18,18 @@ export const colors = {
     gradientStart: '#1C2B30',
     gradientEnd: '#263B40',
 
+    accountGradientStart: '#35565D',
+    accountArcBlue: '#80B9EE12',
+    accountArcGreen: '#8ED88714',
+    accountBadge: '#1C303680',
+
     // Brand and interactions
     primary: '#51B449',
     primaryDark: '#328234',
     primaryDeep: '#102918',
+    primaryDisabled: '#3F684B',
+    primaryDisabledShadow: '#274832',
+    onPrimaryDisabled: '#CEE5D1',
     onPrimary: '#FFFFFF',
     focusRing: '#EDC04B', // Button keyboard focus only
 
@@ -44,6 +52,7 @@ export const colors = {
     accentAmber: '#EDC04B',
     accentAmberLight: '#FFF0B1',
     accentAmberDark: '#B28C30',
+    calendarPaper: '#F2E9CE',
 
     accentBlue: '#69D0DA',
     accentBlueStrong: '#42A8B7',
@@ -89,6 +98,7 @@ export const fonts = {
 } as const;
 
 export const radius = {
+    xxs: 6,
     xs: 8,
     sm: 12,
     md: 14,
@@ -96,6 +106,7 @@ export const radius = {
     xl: 22,
     xxl: 26,
     full: 9999,
+    ellipse: '50%',
 } as const;
 
 export const fontSize = {

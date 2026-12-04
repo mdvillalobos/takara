@@ -6,6 +6,8 @@ export const globalStyles = StyleSheet.create({
         paddingHorizontal: 20,
         gap: 26
     },
+    tabletRow: {flexDirection: "row", alignItems: "flex-start", gap: 24},
+    tabletColumn: {flex: 1, minWidth: 0},
     main: {
         // paddingVertical: 16,
         // paddingHorizontal: 19,

@@ -1,10 +1,11 @@
+import Amount from "@/components/Amount";
 import {Skeleton, SkeletonRows} from "@/components/Skeleton";
 import HistoryButton from "@/components/HistoryButton";
 import {colors, fonts, fontSize, radius} from "@/styles/theme";
 import {ScrollView, Text, View, StyleSheet} from "react-native";
 import {globalStyles} from "@/styles/global";
-import {useSafeAreaInsets} from "react-native-safe-area-context";
-import {useMemo} from "react";
+import {usePageLayout} from "@/hooks/usePageLayout";
+import {useMemo, useState} from "react";
 import {router, useLocalSearchParams} from "expo-router";
 import EmptyState from "@/components/EmptyState";
 import Filters from "@/components/Filter";
@@ -21,7 +22,7 @@ import {summarizeSpending} from "@/utils/summarize";
 
 
 const InsightsScreen = () => {
-    const insets = useSafeAreaInsets();
+    const {isTablet, contentInsets} = usePageLayout();
 
     const {filter: activeFilter = "expenses", debtId} = useLocalSearchParams<{filter?: string; debtId?: string}>();
     const expandedDebt = Number(debtId);
@@ -31,6 +32,13 @@ const InsightsScreen = () => {
     const insightMonth = today.toLocaleDateString("en-PH", {month: "long", year: "numeric"});
     const {transactions, loading, error} = useTransactions(month, undefined, activeFilter !== "debts");
     const {debts, balances, counts, loading: loadingDebts, error: debtError} = useDebt(activeFilter === "debts");
+    const [debtColumnWidth, setDebtColumnWidth] = useState(0);
+    const largestBalance = Math.max(balances.i_owe, balances.owed_to_me);
+    const balanceCharacters = 1 + FormatUtil.formatAmount(largestBalance / 100).length;
+    // Reserve room for the peso sign, grouped digits, and centavos at the same size in both columns.
+    const debtFontSize = debtColumnWidth
+        ? Math.min(fontSize.displayMd, Math.floor(debtColumnWidth / (balanceCharacters * 0.65)))
+        : fontSize.displayMd;
     const {totalCentavos, accountSpending, expenseCategories} = useMemo(() => summarizeSpending(transactions), [transactions]);
     const allowanceTransactions = transactions.filter(row => row.entryKind === "allowance");
     const {accounts, loading: accountsLoading, error: accountsError} = useAccounts(activeFilter === "allowance");
@@ -45,10 +53,7 @@ const InsightsScreen = () => {
     return (
         <ScrollView
             style={globalStyles.main}
-            contentContainerStyle={[
-                globalStyles.scrollContent,
-                {paddingTop: Math.max(insets.top, 16), paddingBottom: 70 + 12 + 16 + insets.bottom},
-            ]}
+            contentContainerStyle={[globalStyles.scrollContent, contentInsets]}
             showsVerticalScrollIndicator={false}
         >
             <View style={globalStyles.mainHeader}>
@@ -62,37 +67,40 @@ const InsightsScreen = () => {
             </View>
 
             <View style={globalStyles.mainContent}>
-                <Filters
-                    filters={insightFilterData}
-                    currentActive={activeFilter}
-                    onChange={filter => router.setParams({filter})}
-                />
+                <View style={isTablet && styles.tabletFilters}>
+                    <Filters
+                        filters={insightFilterData}
+                        currentActive={activeFilter}
+                        onChange={filter => router.setParams({filter})}
+                    />
+                </View>
 
 
                 {activeFilter === 'expenses' && (
-                    <>
+                    <View style={styles.expenseSummary}>
                         <View style={globalStyles.section}>
                             <View style={globalStyles.sectionHeader}>
                                 <Text style={globalStyles.sectionTitle}>Spend this month</Text>
                                 <Text style={globalStyles.sectionMeta}>{insightMonth}</Text>
                             </View>
 
-                            <View style={{ gap: 16 }}>
-                                <View style={styles.initalReportWrap}>
-                                    {loading ? <Skeleton width={140} height={38} /> : (
-                                        <Text style={styles.initialValue}>
-                                            <Text style={{fontFamily: fonts.black}}>₱</Text>
-                                            {error ? "—" : FormatUtil.formatAmount(totalCentavos / 100)}
-                                        </Text>
-                                    )}
+                            <View style={styles.initalReportWrap}>
+                                {loading ? <Skeleton width={140} height={38} /> : (
+                                    <Text style={styles.initialValue}>
+                                        <Text style={{fontFamily: fonts.black}}>₱</Text>
+                                        {error ? "—" : FormatUtil.formatAmount(totalCentavos / 100)}
+                                    </Text>
+                                )}
 
-                                    <Image
-                                        source={require('@/assets/images/characters/bills.webp')}
-                                        style={styles.initialValueIcon}
-                                    />
-                                </View>
+                                <Image
+                                    source={require('@/assets/images/characters/bills.webp')}
+                                    style={styles.initialValueIcon}
+                                />
+                            </View>
+                        </View>
 
-
+                        <View style={isTablet ? globalStyles.tabletRow : styles.expensePanels}>
+                            <View style={isTablet && globalStyles.tabletColumn}>
                                 <View style={[globalStyles.container, styles.spendingCard]}>
                                     <View style={styles.spendingDescription}>
                                         <Text style={styles.title}>Spending by account</Text>
@@ -130,66 +138,65 @@ const InsightsScreen = () => {
                                     </View>
                                 </View>
                             </View>
-                        </View>
+                            <View style={[globalStyles.section, isTablet && globalStyles.tabletColumn]}>
+                                <View style={globalStyles.sectionHeader}>
+                                    <Text style={globalStyles.sectionTitle}>Spending breakdown</Text>
+                                    {loading ? <Skeleton width={66} height={12} /> : (
+                                        <Text style={globalStyles.sectionMeta}>{error ? "—" : expenseCategories.length} categories</Text>
+                                    )}
+                                </View>
 
-                        <View style={globalStyles.section}>
-                            <View style={globalStyles.sectionHeader}>
-                                <Text style={globalStyles.sectionTitle}>Spending breakdown</Text>
-                                {loading ? <Skeleton width={66} height={12} /> : (
-                                    <Text style={globalStyles.sectionMeta}>{error ? "—" : expenseCategories.length} categories</Text>
-                                )}
-                            </View>
+                                {loading ? <SkeletonRows /> : error ? <Text style={styles.description}>Could not load spending.</Text> : expenseCategories.length === 0
+                                    ? <EmptyState kind="breakdown"/>
+                                    : <View style={[globalStyles.container, styles.breakdownCard]}>
+                                        {expenseCategories.map((item) => (
+                                            <View
+                                                key={item.category}
+                                                style={styles.expenseCategory}
+                                            >
+                                                <Image
+                                                    source={takaraCharacters[item.category]}
+                                                    style={styles.expenseIcon}
+                                                    contentFit="contain"
+                                                />
 
-                            {loading ? <SkeletonRows /> : error ? <Text style={styles.description}>Could not load spending.</Text> : expenseCategories.length === 0
-                                ? <EmptyState kind="breakdown"/>
-                                : <View style={[globalStyles.container, styles.breakdownCard]}>
-                                    {expenseCategories.map((item) => (
-                                        <View
-                                            key={item.category}
-                                            style={styles.expenseCategory}
-                                        >
-                                            <Image
-                                                source={takaraCharacters[item.category]}
-                                                style={styles.expenseIcon}
-                                                contentFit="contain"
-                                            />
-
-                                            <View style={styles.expenseCategoryDetails}>
-                                                <View style={styles.expenseCategoryData}>
-                                                    <Text style={styles.expenseName}>{item.name}</Text>
-                                                    <Text style={styles.expenseAmount}>
-                                                        <Text style={{fontFamily: fonts.black}}>₱</Text>
-                                                        {FormatUtil.formatAmount(item.amountCentavos / 100)}
-                                                    </Text>
-                                                </View>
-
-                                                <View style={styles.expenseCategoryData}>
-                                                    <View style={styles.progressBar}>
-                                                        <View style={[styles.progress, {width: `${item.percent}%`, backgroundColor: item.color}]} />
+                                                <View style={styles.expenseCategoryDetails}>
+                                                    <View style={styles.expenseCategoryData}>
+                                                        <Text style={styles.expenseName}>{item.name}</Text>
+                                                        <Text style={styles.expenseAmount}>
+                                                            <Text style={{fontFamily: fonts.black}}>₱</Text>
+                                                            {FormatUtil.formatAmount(item.amountCentavos / 100)}
+                                                        </Text>
                                                     </View>
 
-                                                    <Text style={styles.expensePercentage}>{item.percent}%</Text>
+                                                    <View style={styles.expenseCategoryData}>
+                                                        <View style={styles.progressBar}>
+                                                            <View style={[styles.progress, {width: `${item.percent}%`, backgroundColor: item.color}]} />
+                                                        </View>
+
+                                                        <Text style={styles.expensePercentage}>{item.percent}%</Text>
+                                                    </View>
                                                 </View>
                                             </View>
-                                        </View>
-                                    ))}
-                                </View>
-                            }
+                                        ))}
+                                    </View>
+                                }
+                            </View>
                         </View>
-                    </>
+                    </View>
                 )}
 
                 {/*debt section*/}
                 {activeFilter === 'debts' && (
-                    <>
-                        <View style={globalStyles.section}>
+                    <View style={isTablet ? globalStyles.tabletRow : globalStyles.mainContent}>
+                        <View style={[globalStyles.section, isTablet && globalStyles.tabletColumn]}>
                             <View style={globalStyles.sectionHeader}>
                                 <Text style={globalStyles.sectionTitle}>Outstanding balances</Text>
                                 <Text style={globalStyles.sectionMeta}>All time</Text>
                             </View>
 
                             <View style={[globalStyles.container, styles.reportWrap]}>
-                                <View style={styles.reportCard}>
+                                <View style={styles.reportCard} onLayout={event => setDebtColumnWidth(event.nativeEvent.layout.width)}>
                                     <View style={styles.reportDirection}>
                                         <Image
                                             source={require('../../../assets/images/icons/outgoing.svg')}
@@ -200,10 +207,10 @@ const InsightsScreen = () => {
                                     </View>
 
                                     {loadingDebts ? <Skeleton width={72} height={20} /> : (
-                                        <Text style={[styles.reportAmount, {color: colors.accentRed}]}>
-                                            <Text style={{fontFamily: fonts.black}}>₱</Text>
-                                            {debtError ? "—" : FormatUtil.formatAmount(balances.i_owe / 100)}
-                                        </Text>
+                                        <Amount
+                                            centavos={debtError ? undefined : balances.i_owe}
+                                            style={[styles.reportAmount, {color: colors.accentRed, fontSize: debtFontSize}]}
+                                        />
                                     )}
 
                                     {loadingDebts ? <Skeleton width={66} height={12} /> : (
@@ -222,10 +229,10 @@ const InsightsScreen = () => {
                                     </View>
 
                                     {loadingDebts ? <Skeleton width={72} height={20} /> : (
-                                        <Text style={[styles.reportAmount, {color: colors.onGreen}]}>
-                                            <Text style={{fontFamily: fonts.black}}>₱</Text>
-                                            {debtError ? "—" : FormatUtil.formatAmount(balances.owed_to_me / 100)}
-                                        </Text>
+                                        <Amount
+                                            centavos={debtError ? undefined : balances.owed_to_me}
+                                            style={[styles.reportAmount, {color: colors.onGreen, fontSize: debtFontSize}]}
+                                        />
                                     )}
 
                                     {loadingDebts ? <Skeleton width={66} height={12} /> : (
@@ -235,7 +242,7 @@ const InsightsScreen = () => {
                             </View>
                         </View>
 
-                        <View style={globalStyles.section}>
+                        <View style={[globalStyles.section, isTablet && globalStyles.tabletColumn]}>
                             <View style={globalStyles.sectionHeader}>
                                 <Text style={globalStyles.sectionTitle}>Debt records</Text>
                                 {loadingDebts ? <Skeleton width={66} height={12} /> : (
@@ -267,13 +274,13 @@ const InsightsScreen = () => {
                                 );
                             })}
                         </View>
-                    </>
+                    </View>
                 )}
 
                 {/*allowance*/}
                 {activeFilter === 'allowance' && (
-                    <>
-                        <View style={globalStyles.section}>
+                    <View style={isTablet ? globalStyles.tabletRow : globalStyles.mainContent}>
+                        <View style={[globalStyles.section, isTablet && globalStyles.tabletColumn]}>
                             <View style={globalStyles.sectionHeader}>
                                 <Text style={globalStyles.sectionTitle}>Allowance left</Text>
                                 <Text style={globalStyles.sectionMeta}>{insightMonth}</Text>
@@ -351,7 +358,7 @@ const InsightsScreen = () => {
                             </View>
                         </View>
 
-                        <View style={globalStyles.section}>
+                        <View style={[globalStyles.section, isTablet && globalStyles.tabletColumn]}>
                             <View style={globalStyles.sectionHeader}>
                                 <Text style={globalStyles.sectionTitle}>Recent deposits</Text>
                             </View>
@@ -366,7 +373,7 @@ const InsightsScreen = () => {
                                 ))}
                             </View>
                         </View>
-                    </>
+                    </View>
                 )}
             </View>
         </ScrollView>
@@ -376,6 +383,9 @@ const InsightsScreen = () => {
 export default InsightsScreen;
 
 const styles = StyleSheet.create({
+    expenseSummary: {gap: 16},
+    expensePanels: {gap: 24},
+    tabletFilters: {width: "100%", maxWidth: 410},
     debtIcon: {width: 28, height: 30},
     initalReportWrap: {
         flexDirection: "row",
@@ -457,6 +467,7 @@ const styles = StyleSheet.create({
     },
     reportWrap: {
         flexDirection: "row",
+        gap: 12,
         borderRadius: radius.xl,
         backgroundColor: colors.surfaceElevated
     },
@@ -465,6 +476,7 @@ const styles = StyleSheet.create({
     },
     reportCard: {
         flex: 1,
+        minWidth: 0,
         flexDirection: "column",
         gap: 8,
     },
